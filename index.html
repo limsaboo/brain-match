@@ -258,7 +258,7 @@ select.txt{width:100%;min-height:54px;border:4px solid var(--blue);border-radius
 .kk{background:#FEE500;color:#000;border:3px solid #000}
 a.btn{text-decoration:none;display:flex;align-items:center;justify-content:center}
 .more p{font-weight:900;color:#000;line-height:1.8}
-html[lang="ko"] .top .nm{flex:1 1 auto;min-width:0}html[lang="ko"] .top .nt{display:block;white-space:nowrap;text-wrap:nowrap;word-break:keep-all;font-size:14px;letter-spacing:-.4px;line-height:1.35}.card.num p{padding-left:1.6em}.card.num p::first-letter{float:left;width:1.6em;margin-left:-1.6em}.steps{display:grid;grid-template-columns:1fr 1fr;gap:8px}.steps li{font-size:15px;white-space:nowrap}html .three>div>span{white-space:nowrap;text-wrap:nowrap;font-size:13px;letter-spacing:-.4px}html .ages{grid-template-columns:repeat(3,1fr)}html .ages button{white-space:nowrap;text-wrap:nowrap}html[lang="ko"] p{text-wrap:pretty;word-break:keep-all}html[lang="ko"] body{word-break:keep-all;overflow-wrap:break-word}html[lang="ko"] li,html[lang="ko"] .sayb,html[lang="ko"] .fact{text-wrap:pretty}html .fact .fr{display:block}html .fact .fr .fi{width:112px;margin:0 auto 8px}html .fact .fr .ft{font-size:15px;line-height:1.75}html .sec .sec{padding-left:0;padding-right:0}html [data-act="saveimg"]{margin-bottom:14px}</style>
+html[lang="ko"] .top .nm{flex:1 1 auto;min-width:0}html[lang="ko"] .top .nt{display:block;white-space:nowrap;text-wrap:nowrap;word-break:keep-all;font-size:14px;letter-spacing:-.4px;line-height:1.35}.card.num p{padding-left:1.6em}.card.num p::first-letter{float:left;width:1.6em;margin-left:-1.6em}.steps{display:grid;grid-template-columns:1fr 1fr;gap:8px}.steps li{font-size:15px;white-space:nowrap}html .three>div>span{white-space:nowrap;text-wrap:nowrap;font-size:13px;letter-spacing:-.4px}html .ages{grid-template-columns:repeat(3,1fr)}html .ages button{white-space:nowrap;text-wrap:nowrap}html[lang="ko"] p{text-wrap:pretty;word-break:keep-all}html[lang="ko"] body{word-break:keep-all;overflow-wrap:break-word}html[lang="ko"] li,html[lang="ko"] .sayb,html[lang="ko"] .fact{text-wrap:pretty}html .fact .fr{display:block}html .fact .fr .fi{width:112px;margin:0 auto 8px}html .fact .fr .ft{font-size:15px;line-height:1.75}html .sec .sec{padding-left:0;padding-right:0}html [data-act="saveimg"]{margin-bottom:14px}.hero p.kl span{display:block;white-space:nowrap;text-wrap:nowrap}.top .nm{overflow:hidden}</style>
 </head>
 <body>
 <div id="wrap">
@@ -928,7 +928,7 @@ html[lang="ko"] .top .nm{flex:1 1 auto;min-width:0}html[lang="ko"] .top .nt{disp
     }
     h += '<div class="hero">' +
       '<h1><small>그림 30장으로 보는</small><em>' + LN('뇌궁합<br><span class="en2">Brain Matching</span>', '<span class="en2b">Brain Matching</span>') + '</em></h1>' +
-      '<p>글은 필요 없어요. 그림 30장만 눌러 주세요.<br>5가지 뇌 기능 레이더와 리포트가 열립니다.</p>' +
+      (LANG === 'ko' ? '<p class="kl"><span>글은 필요 없어요.</span><span>그림 30장만 눌러 주세요.</span><span>5가지 뇌 기능 레이더와</span><span>리포트가 열립니다.</span></p>' : '<p>글은 필요 없어요. 그림 30장만 눌러 주세요.<br>5가지 뇌 기능 레이더와 리포트가 열립니다.</p>') +
       '<ul class="chips"><li>그림 30장</li><li>약 4분</li><li>가입 없음</li><li>결과 바로 확인</li></ul>' +
       '<div class="heroart">' + heroArt() + '</div>' +
       '<button class="btn yellow" data-act="start" data-v="' + (inv ? inv.hub : 'couple') + '">무료로 먼저 해보기</button></div>';
@@ -1625,6 +1625,17 @@ var QRM = ["111111100011101000000110001111111", "1000001010100110010001000010000
       '재미로 즐기는 자기이해·오락 콘텐츠입니다.';
   }
 
+  /* 폰 글자 크기 설정이 커도 맨 위 연구소 이름이 언어 칸에 가려지지 않게 폭에 맞춰 줄인다 */
+  function fitName() {
+    if (LANG !== 'ko') { return; }
+    var n = document.querySelector('.top .nt'), z = 14;
+    if (!n || !n.clientWidth) { return; }
+    n.style.fontSize = z + 'px';
+    while (n.scrollWidth > n.clientWidth && z > 8) { z -= 0.5; n.style.fontSize = z + 'px'; }
+  }
+  window.addEventListener('resize', fitName);
+  window.addEventListener('load', fitName);
+  if (document.fonts && document.fonts.ready) { document.fonts.ready.then(fitName); }
   function render() {
     var el = document.getElementById('app'), f = document.getElementById('foot'), tp = document.getElementById('top');
     var m = { home: vHome, intro: vIntro, quiz: vQuiz, result: vResult, pair: vPair, cert: vCert, gsetup: vGsetup, gnext: vGnext, gres: function () { return S.group.n === 2 ? vPair() : vTrio(); } };
@@ -1632,7 +1643,7 @@ var QRM = ["111111100011101000000110001111111", "1000001010100110010001000010000
     try { document.body.classList.toggle('inquiz', S.screen === 'quiz'); } catch (eQ) { }
     if (tp) { tp.innerHTML = vTop(); }
     if (f) { f.innerHTML = vFoot(); }
-    translateDOM(); softHy(); balanceShort(); applyMeta();
+    translateDOM(); softHy(); balanceShort(); applyMeta(); fitName();
     if (typeof window.scrollTo === 'function') { try { window.scrollTo(0, 0); } catch (e) { } }
   }
 
