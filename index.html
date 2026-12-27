@@ -1678,6 +1678,17 @@ var QRM = ["111111100011101000000110001111111", "1000001010100110010001000010000
     for (i = 0; i < 4; i++) { h += '<a class="btn" href="' + BOOK_SHOPS[i][1] + '" target="_blank" rel="noopener" aria-label="' + t + ' ' + BOOK_SHOPS[i][0] + '에서 구매하기">' + BOOK_SHOPS[i][0] + '</a>'; }
     return h + '</div></div>';
   }
+  /* 책 버튼 누른 횟수: 익명 통계에 동의한 경우에만, 책·서점별 숫자만 1 올림 */
+  document.addEventListener('click', function (e) {
+    try {
+      var a = e.target.closest && e.target.closest('.bks a'), i; if (!a || !ST.on || ST.minor) { return; }
+      for (i = 0; i < 4; i++) {
+        if (a.getAttribute('href') === BOOK_SHOPS[i][1]) {
+          fetch(STAT.url + '/rest/v1/rpc/book_click', { method: 'POST', keepalive: true, headers: { 'apikey': STAT.key, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_place: 'app', p_book: 'fight', p_shop: ['kyobo', 'yes24', 'aladin', 'upaper'][i] }) }).catch(function () { });
+        }
+      }
+    } catch (eB) { }
+  }, true);
   function moreCard() {
     var h = '';
     if (LANG === 'ko') {
